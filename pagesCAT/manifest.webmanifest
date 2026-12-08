@@ -1,0 +1,17 @@
+{
+  "name": "guaitaDictat",
+  "short_name": "guaitaDictat",
+  "description": "Practica els dictats de l'escola i reforça les paraules que et costen.",
+  "lang": "ca",
+  "start_url": "./guaitaDictat.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f3a8a",
+  "theme_color": "#1f3a8a",
+  "icons": [
+    { "src": "../icones/icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../icones/icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../icones/icona-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

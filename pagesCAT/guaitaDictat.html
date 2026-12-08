@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<!--
+  guaitaDictat — practicar dictats a l'iPad (Guaita Apps)
+  SPDX-License-Identifier: AGPL-3.0-only
+  Copyright (c) 2026 SBS BiM Consulting, Jordi Subirós
+  Aquest programa és programari lliure: el podeu redistribuir i/o modificar
+  segons els termes de la GNU Affero General Public License, versió 3.
+-->
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>guaitaDictat</title>
+<meta name="theme-color" content="#1f3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="guaitaDictat">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icones/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icones/icona-180.png">
+<style>
+/* ── estil — «llibreta d'escola» */
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#ffffff,#141a33);
+  --desk:light-dark(#eef3fa,#0d1226);
+  --pauta:light-dark(#c9dcf2,#2a3762);
+  --ink:light-dark(#1f3a8a,#c9d8ff);
+  --text:light-dark(#1b2440,#e8edff);
+  --mut:light-dark(#5a6788,#9aa6cc);
+  --red:#d62828;
+  --ok:#2b9348;
+  --hi:light-dark(#ffe066,#e8c63c);
+  --hi-ink:#1b2440;
+  --line:light-dark(#dbe4f2,#26305a);
+  --bar:light-dark(#1f3a8a,#1a2654);
+  --f:ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+  --lh:2.4rem;
+  font-size:18px;
+}
+:root.size-S{font-size:15px}
+:root.size-L{font-size:21px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:pan-y;-webkit-text-size-adjust:100%}
+body{font-family:var(--f);color:var(--text);background:var(--desk);line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+header{display:flex;align-items:center;gap:.6rem;padding:max(.6rem,env(safe-area-inset-top)) 1rem .4rem;background:var(--bar);color:#fff}
+header .marca{font-weight:800;font-size:1.15rem;letter-spacing:.01em}
+header .versio{font-size:.75rem;opacity:.75}
+header svg{width:1.6rem;height:1.6rem}
+nav.pestanyes{display:flex;gap:.25rem;padding:0 .6rem;background:var(--bar);position:sticky;top:0;z-index:5}
+nav.pestanyes button{flex:1;border:0;background:transparent;color:#fff;opacity:.75;padding:.7rem .4rem;border-radius:.8rem .8rem 0 0;font-weight:700}
+nav.pestanyes button[aria-current=page]{background:var(--desk);color:var(--ink);opacity:1}
+main{max-width:58rem;margin:0 auto;padding:1rem 1rem 7rem}
+h2{font-size:1.35rem;margin:.4rem 0 .8rem;color:var(--ink)}
+p.ajuda,.ajuda{color:var(--mut);font-size:.92rem}
+.avis{background:var(--paper);border:2px solid var(--hi);border-radius:1rem;padding:.7rem 1rem;margin:0 0 1rem}
+.error{color:var(--red);font-weight:700}
+
+.btn{border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:.55rem 1.1rem;font-weight:700;min-height:2.75rem}
+.btn.prim{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.perill{border-color:var(--red);color:var(--red)}
+.fila{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.fila.final{justify-content:flex-end;margin-top:1rem}
+.espai{flex:1}
+
+.full{background:var(--paper);border-radius:1.1rem;padding:1rem 1.2rem 1rem 3rem;position:relative;box-shadow:0 1px 0 var(--line),0 .6rem 1.4rem -1rem rgba(31,58,138,.35);
+  background-image:linear-gradient(90deg,transparent 2.1rem,rgba(214,40,40,.35) 2.1rem,rgba(214,40,40,.35) calc(2.1rem + 2px),transparent calc(2.1rem + 2px)),
+  repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 2px),var(--pauta) calc(var(--lh) - 2px),var(--pauta) var(--lh));
+  background-position:0 0,0 .9rem;line-height:var(--lh);margin-bottom:1rem}
+.full textarea,.full .tinta{width:100%;border:0;background:transparent;resize:vertical;line-height:var(--lh);font-size:1.15rem;color:var(--ink);padding:0;min-height:calc(var(--lh) * 6);outline:none}
+.full .tinta{white-space:pre-wrap;min-height:0}
+
+label.camp{display:block;margin:.6rem 0 .2rem;font-weight:700;color:var(--ink)}
+input.text,input[type=date],select{width:100%;padding:.6rem .8rem;border:2px solid var(--line);border-radius:.8rem;background:var(--paper)}
+input[type=checkbox]{width:1.4rem;height:1.4rem;accent-color:var(--ok);vertical-align:middle}
+
+.dictat{display:flex;align-items:center;gap:.8rem;background:var(--paper);border-radius:1rem;padding:.8rem 1rem;margin:.5rem 0;border:2px solid var(--line)}
+.dictat .titol{font-weight:800;color:var(--ink);font-size:1.08rem}
+.dictat .info{color:var(--mut);font-size:.88rem}
+.buit{text-align:center;padding:2rem 1rem;color:var(--mut)}
+
+.paraula{border:0;background:transparent;padding:0 .08em;border-radius:.35rem;line-height:inherit;font-size:1.15rem;color:var(--ink)}
+.paraula.mestra{background:var(--hi);color:var(--hi-ink)}
+.paraula.marcada{color:var(--red);font-weight:700;box-shadow:0 0 0 2.5px var(--red);border-radius:45%}
+.revisa{display:grid;grid-template-columns:1fr;gap:1rem}
+.revisa img{max-width:100%;border-radius:.8rem;border:2px solid var(--line)}
+@media (min-width:52rem){.revisa.amb-foto{grid-template-columns:1fr 1fr}}
+.foto-mini{max-height:6rem;border-radius:.6rem;border:2px solid var(--line);margin-top:.4rem}
+
+/* correcció de mestra: rodona vermella feta a mà */
+.errada{position:relative;color:var(--red);font-weight:700;white-space:nowrap}
+.errada::after{content:"";position:absolute;inset:-.15em -.35em;border:2.5px solid var(--red);border-radius:48% 52% 45% 55%/55% 45% 55% 45%;transform:rotate(-3deg);animation:rodona .45s ease-out both}
+.errada.falta::after{border-style:dashed}
+.errada .escrit{display:block;position:absolute;left:0;top:-1.25em;font-size:.7em;line-height:1;color:var(--mut);text-decoration:line-through;font-weight:400}
+@keyframes rodona{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.errada::after{animation:none}}
+.recompte{font-size:1.2rem;font-weight:800;color:var(--ink)}
+.recompte.zero{color:var(--ok)}
+
+/* barra de la veu, a l'abast del polze */
+.barra-veu{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:.6rem;padding:.7rem 1rem max(.7rem,env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--line);z-index:6}
+.barra-veu .btn{min-width:4.2rem;min-height:3.2rem;font-size:1.05rem}
+.barra-veu .play{min-width:6rem}
+.estat-veu{color:var(--mut);font-size:.9rem;text-align:center;margin-top:.4rem}
+
+/* paraules i exercicis */
+.llista-par{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.5rem}
+.par{background:var(--paper);border:2px solid var(--line);border-radius:.9rem;padding:.55rem .8rem;display:flex;align-items:center;gap:.5rem}
+.par b{color:var(--ink);font-size:1.1rem}
+.par .ratxa{margin-left:auto;letter-spacing:.1em;color:var(--ok)}
+.par .font{font-size:.8rem;color:var(--mut)}
+.exercici{background:var(--paper);border-radius:1.2rem;padding:1.4rem;text-align:center;border:2px solid var(--line)}
+.exercici .gran{font-size:2.2rem;font-weight:800;color:var(--ink);letter-spacing:.06em}
+.exercici input.text{max-width:20rem;text-align:center;font-size:1.5rem}
+.opcions-quiz{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem}
+.opcions-quiz button{font-size:1.6rem;padding:1rem;border-radius:1rem;border:3px solid var(--line);background:var(--paper);color:var(--ink);font-weight:800}
+.be{color:var(--ok);font-weight:800}
+.malament{color:var(--red);font-weight:800}
+details summary{cursor:pointer;color:var(--ink);font-weight:700;margin:1rem 0 .4rem}
+
+/* porta d'instal·lació */
+.porta{max-width:34rem;margin:3rem auto;padding:1.6rem;background:var(--paper);border-radius:1.4rem;text-align:center}
+.porta img{width:6rem;height:6rem;border-radius:1.4rem}
+.porta ol{text-align:left;line-height:1.9}
+.discret{border:0;background:transparent;color:var(--mut);text-decoration:underline;font-size:.88rem;padding:.4rem;min-height:2.75rem}
+.fons-finestra{position:fixed;inset:0;background:rgba(13,18,38,.55);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:20}
+.finestra{background:var(--paper);border-radius:1.2rem;padding:1.4rem;max-width:30rem;box-shadow:0 1rem 3rem rgba(0,0,0,.35)}
+.franja-safari{background:var(--paper);border:2px dashed var(--line);border-radius:.9rem;padding:.4rem .9rem;margin:0 0 1rem;font-size:.9rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+(function () {
+const GD = window.GD = { VERSION: '0.2.0' };
+
+// ── text
+// Normalitza text enganxat (OCR d'iOS o teclat): apòstrofs, l·l, particions i salts.
+GD.cleanText = function (raw) {
+  return String(raw || '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[’‘ʼ`´]/g, "'")
+    .replace(/([lL])[.•∙・‧](?=[lL])/g, '$1·')
+    .replace(/(\p{L})-[ \t]*\n[ \t]*(\p{Ll})/gu, '$1$2')
+    .split(/\n[ \t]*\n\s*/)
+    .map((p) => p.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n\n');
+};
+
+const WORD_RE = /[\p{L}\p{M}·]+(?:['-][\p{L}\p{M}·]+)*/gu;
+// Paraules amb la seva posició. Elisions i pronoms amb guionet són un sol token.
+GD.tokenize = function (text) {
+  const out = [];
+  for (const m of String(text || '').matchAll(WORD_RE)) out.push({ w: m[0], i: m.index });
+  return out;
+};
+
+// Talla un tros llarg en blocs equilibrats de com a molt maxWords paraules.
+function chunkByWords(piece, maxWords) {
+  const toks = GD.tokenize(piece);
+  if (toks.length <= maxWords) return [piece.trim()];
+  const n = Math.ceil(toks.length / maxWords);
+  const size = Math.ceil(toks.length / n);
+  const out = [];
+  for (let k = 0; k < toks.length; k += size) {
+    const start = k === 0 ? 0 : toks[k].i;
+    const end = k + size < toks.length ? toks[k + size].i : piece.length;
+    out.push(piece.slice(start, end).trim());
+  }
+  return out;
+}
+
+// Frases per dictar: punts/;/: i paràgrafs, després comes, després blocs.
+GD.splitPhrases = function (text, maxWords = 7) {
+  const out = [];
+  const sentences = String(text || '').split(/\n\n+/)
+    .flatMap((p) => p.match(/[^.?!;:…]+(?:[.?!;:…]+[»”"')]*)?/g) || [])
+    .map((s) => s.trim()).filter((s) => GD.tokenize(s).length);
+  for (const s of sentences) {
+    if (GD.tokenize(s).length <= maxWords) { out.push(s); continue; }
+    const parts = s.match(/[^,]+,?/g).map((x) => x.trim()).filter(Boolean);
+    let cur = '';
+    for (const part of parts) {
+      const joined = cur ? cur + ' ' + part : part;
+      if (cur && GD.tokenize(joined).length > maxWords) { out.push(...chunkByWords(cur, maxWords)); cur = part; }
+      else cur = joined;
+    }
+    if (cur) out.push(...chunkByWords(cur, maxWords));
+  }
+  return out;
+};
+
+// ── correccio
+GD.fold = (w) => w.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+GD.levenshtein = function (a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+};
+
+// Dues paraules s'assemblen prou per considerar-les la mateixa paraula mal escrita.
+GD.similar = function (a, b) {
+  const fa = GD.fold(a), fb = GD.fold(b);
+  return GD.levenshtein(fa, fb) <= Math.max(2, Math.ceil(Math.max(fa.length, fb.length) / 3));
+};
+
+// Alineament de Needleman-Wunsch per paraules entre el text de referència i el que ha escrit.
+GD.correct = function (refText, typedText) {
+  const R = GD.tokenize(GD.cleanText(refText)).map((t) => t.w);
+  const T = GD.tokenize(GD.cleanText(typedText)).map((t) => t.w);
+  const n = R.length, m = T.length;
+  const sub = (i, j) => (R[i] === T[j] ? 0 : GD.similar(R[i], T[j]) ? 1 : 2.5);
+  const D = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = 1; i <= n; i++) D[i][0] = i;
+  for (let j = 1; j <= m; j++) D[0][j] = j;
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      D[i][j] = Math.min(D[i - 1][j - 1] + sub(i - 1, j - 1), D[i - 1][j] + 1, D[i][j - 1] + 1);
+    }
+  }
+  const rows = [];
+  let i = n, j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + sub(i - 1, j - 1)) {
+      rows.push({ ref: R[i - 1], typed: T[j - 1], kind: R[i - 1] === T[j - 1] ? 'ok' : 'wrong' });
+      i--; j--;
+    } else if (i > 0 && D[i][j] === D[i - 1][j] + 1) {
+      rows.push({ ref: R[i - 1], typed: null, kind: 'missing' }); i--;
+    } else {
+      rows.push({ ref: null, typed: T[j - 1], kind: 'extra' }); j--;
+    }
+  }
+  return rows.reverse();
+};
+
+GD.countErrors = (rows) => rows.filter((r) => r.kind !== 'ok').length;
+
+// ── paraules
+GD.DEFAULT_OPTIONS = { masterStreak: 3, sessionSize: 10, phraseMaxWords: 7, rate: 0.85, voiceURI: null, size: 'M', lastExport: null };
+GD.clone = (x) => JSON.parse(JSON.stringify(x));
+GD.emptyState = () => ({ dictations: {}, words: {}, attempts: [], options: { ...GD.DEFAULT_OPTIONS } });
+
+// Noms propis: paraules en majúscula que no estan a l'inici de frase.
+GD.properNames = function (text) {
+  const set = new Set();
+  const t = String(text || '');
+  for (const tok of GD.tokenize(t)) {
+    if (tok.w[0] === tok.w[0].toLowerCase()) continue;
+    const before = t.slice(0, tok.i).replace(/[\s«“"'(—–-]+$/u, '');
+    if (before && !/[.?!…:]$/.test(before)) set.add(tok.w);
+  }
+  return set;
+};
+GD.wordKey = (w, isProper) => (isProper ? w : w.toLowerCase());
+
+const addUnique = (arr, v) => { if (v != null && !arr.includes(v)) arr.push(v); };
+function ensureWord(s, key) {
+  return (s.words[key] ||= { w: key, sources: [], dictations: [], errors: 0, streak: 0, mastered: false, wrongForms: [] });
+}
+function keyIn(d, w) { return GD.wordKey(w, GD.properNames(d ? d.text : '').has(w)); }
+
+// Desa (crea o edita) un dictat i hi enllaça les paraules de la mestra.
+GD.upsertDictation = function (state, d) {
+  const s = GD.clone(state);
+  const text = GD.cleanText(d.text);
+  const dict = { id: d.id, title: d.title || '', date: d.date || '', text, teacherWords: (d.teacherWords || []).slice(), photo: d.photo || null };
+  s.dictations[d.id] = dict;
+  const present = new Set(GD.tokenize(text).map((t) => keyIn(dict, t.w)));
+  for (const w of Object.values(s.words)) {
+    if (w.dictations.includes(d.id) && !present.has(w.w)) w.dictations = w.dictations.filter((x) => x !== d.id);
+  }
+  for (const tw of dict.teacherWords) {
+    const e = ensureWord(s, keyIn(dict, tw));
+    addUnique(e.sources, 'mestra');
+    addUnique(e.dictations, d.id);
+  }
+  return s;
+};
+
+GD.removeDictation = function (state, id) {
+  const s = GD.clone(state);
+  delete s.dictations[id];
+  for (const w of Object.values(s.words)) w.dictations = w.dictations.filter((x) => x !== id);
+  return s;
+};
+
+function bump(e, opts) {
+  e.streak += 1;
+  if (e.streak >= opts.masterStreak) e.mastered = true;
+}
+function miss(e, typed) {
+  e.errors += 1; e.streak = 0; e.mastered = false;
+  addUnique(e.wrongForms, typed);
+}
+
+// Aplica el resultat d'un dictat a la llista de paraules.
+GD.applyDictation = function (state, { dictationId, mode, rows, date }) {
+  const s = GD.clone(state);
+  const d = s.dictations[dictationId];
+  for (const r of rows) {
+    if (!r.ref) continue;
+    const key = keyIn(d, r.ref);
+    if (r.kind === 'ok') {
+      if (mode === 'teclat' && s.words[key]) bump(s.words[key], s.options);
+      continue;
+    }
+    if (r.kind === 'missing') continue; // saltar-se una paraula no és una falta d'ortografia
+    const e = ensureWord(s, key);
+    addUnique(e.sources, 'errada');
+    addUnique(e.dictations, dictationId);
+    miss(e, r.typed && r.typed !== r.ref ? r.typed : null);
+  }
+  s.attempts.push({ dictationId, mode, date, errors: rows.filter((r) => r.kind !== 'ok').length });
+  return s;
+};
+
+GD.applyAnswer = function (state, key, correct, typed) {
+  const s = GD.clone(state);
+  const e = s.words[key];
+  if (!e) return s;
+  if (correct) bump(e, s.options); else miss(e, typed && typed !== key ? typed : null);
+  return s;
+};
+
+GD.selectWords = function (state, { dictationId, n }) {
+  return Object.values(state.words)
+    .filter((w) => !w.mastered && (!dictationId || w.dictations.includes(dictationId)))
+    .sort((a, b) => b.errors - a.errors || a.streak - b.streak || a.w.localeCompare(b.w, 'ca'))
+    .slice(0, n)
+    .map((w) => w.w);
+};
+
+GD.pickDictation = function (state, rand = Math.random) {
+  const ids = Object.keys(state.dictations);
+  if (!ids.length) return null;
+  const pending = (id) => Object.values(state.words).filter((w) => !w.mastered && w.dictations.includes(id)).length;
+  const max = Math.max(...ids.map(pending));
+  const top = ids.filter((id) => pending(id) === max);
+  return top[Math.floor(rand() * top.length)];
+};
+
+// ── exercicis
+GD.HARD = ['l·l', 'ss', 'rr', 'ix', 'tx', 'ny', 'ç', 'b', 'v', 'g', 'j', 's', 'c', 'z', 'h', 'x', 'à', 'è', 'é', 'í', 'ò', 'ó', 'ú', 'ï', 'ü'];
+
+// Amaga la part on es va equivocar o, si no se sap, fins a 2 grups de lletres difícils.
+GD.maskWord = function (word, wrongForm) {
+  let hidden = [];
+  if (wrongForm && wrongForm !== word) {
+    let p = 0;
+    while (p < word.length && p < wrongForm.length && word[p] === wrongForm[p]) p++;
+    let s = 0;
+    while (s < word.length - p && s < wrongForm.length - p && word[word.length - 1 - s] === wrongForm[wrongForm.length - 1 - s]) s++;
+    const i = Math.min(p, word.length - 1);
+    hidden = [{ i, len: Math.max(1, word.length - s - i) }];
+  } else {
+    const low = word.toLowerCase();
+    const found = [];
+    for (let i = 0; i < low.length;) {
+      const g = GD.HARD.find((h) => low.startsWith(h, i));
+      if (g) { found.push({ i, len: g.length, pri: GD.HARD.indexOf(g) }); i += g.length; } else i++;
+    }
+    hidden = found.sort((a, b) => a.pri - b.pri).slice(0, 2).sort((a, b) => a.i - b.i).map(({ i, len }) => ({ i, len }));
+    if (!hidden.length) hidden = [{ i: word.length > 1 ? 1 : 0, len: 1 }];
+  }
+  let masked = word;
+  for (const h of hidden) masked = masked.slice(0, h.i) + '_'.repeat(h.len) + masked.slice(h.i + h.len);
+  return { masked, hidden };
+};
+
+GD.checkMasked = (word, hidden, answers) => hidden.every((h, k) => (answers[k] || '') === word.substr(h.i, h.len));
+
+// Confusions típiques de l'ortografia catalana: [de, a, condició sobre el que ve després].
+const CONFUSIONS = [
+  ['b', 'v'], ['v', 'b'], ['g', 'j', /^[eéèií]/], ['j', 'g', /^[eéèií]/], ['ss', 's'], ['s', 'ss', /^[aeiouàèéíòóú]/],
+  ['ç', 's'], ['ç', 'ss'], ['c', 's', /^[eéèií]/], ['s', 'c', /^[eéèií]/], ['l·l', 'l'], ['l·l', 'll'], ['ll', 'l·l'],
+  ['rr', 'r'], ['x', 'ix'], ['ix', 'x'], ['tx', 'ig'], ['z', 's'],
+  ['é', 'è'], ['è', 'é'], ['ó', 'ò'], ['ò', 'ó'], ['à', 'a'], ['é', 'e'], ['è', 'e'], ['í', 'i'], ['ó', 'o'], ['ò', 'o'], ['ú', 'u'],
+];
+GD.variants = function (word) {
+  const out = new Set();
+  for (const [from, to, cond] of CONFUSIONS) {
+    for (let i = word.indexOf(from); i >= 0; i = word.indexOf(from, i + 1)) {
+      if (cond && !cond.test(word.slice(i + from.length))) continue;
+      if (from === 's' && (word[i + 1] === 's' || word[i - 1] === 's')) continue;
+      out.add(word.slice(0, i) + to + word.slice(i + from.length));
+    }
+  }
+  if (/^h/.test(word)) out.add(word.slice(1));
+  else if (/^[aeiouàèéíòóú]/.test(word)) out.add('h' + word);
+  out.delete(word);
+  return [...out];
+};
+
+GD.quizOptions = function (word, wrongForms = [], n = 4, rand = Math.random) {
+  const opts = [word];
+  const wf = wrongForms.filter((w) => w && w !== word).at(-1);
+  if (wf) opts.push(wf);
+  const pool = GD.variants(word).filter((v) => !opts.includes(v));
+  while (opts.length < n && pool.length) opts.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+  return opts;
+};
+
+// ── dades
+const BAD = () => new Error('fitxer-no-valid');
+const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+
+// Estat complet amb les opcions per defecte que hi faltin.
+const normWord = (k, w) => ({ w: String(w.w || k), sources: [].concat(w.sources || []), dictations: [].concat(w.dictations || []),
+  errors: +w.errors || 0, streak: +w.streak || 0, mastered: !!w.mastered, wrongForms: [].concat(w.wrongForms || []) });
+GD.normalizeState = (s) => ({
+  dictations: s.dictations || {}, words: Object.fromEntries(Object.entries(s.words || {}).map(([k, w]) => [k, normWord(k, w || {})])), attempts: s.attempts || [],
+  options: { ...GD.DEFAULT_OPTIONS, ...(s.options || {}) },
+});
+
+GD.serialize = async (state) => JSON.stringify({ app: 'guaitaDictat', format: 1, version: GD.VERSION, exported: new Date().toISOString(), state });
+
+GD.parseBackup = async function (text) {
+  let o;
+  try { o = JSON.parse(text); } catch (e) { throw BAD(); }
+  if (!isObj(o) || o.app !== 'guaitaDictat' || !(o.format >= 1 && o.format <= 1) || !isObj(o.state)) throw BAD();
+  if (!isObj(o.state.dictations) || !isObj(o.state.words) || (o.state.attempts && !Array.isArray(o.state.attempts))) throw BAD();
+  return GD.normalizeState(o.state);
+};
+
+GD.mergeState = function (current, incoming) {
+  const s = GD.clone(current);
+  for (const d of Object.values(incoming.dictations)) {
+    const cur = s.dictations[d.id];
+    if (!cur || String(d.date) > String(cur.date)) s.dictations[d.id] = GD.clone(d);
+  }
+  for (const w of Object.values(incoming.words)) {
+    const a = s.words[w.w];
+    if (!a) { s.words[w.w] = GD.clone(w); continue; }
+    a.errors += w.errors;
+    for (const k of ['sources', 'dictations', 'wrongForms']) for (const v of w[k]) addUnique(a[k], v);
+    a.streak = Math.min(a.streak, w.streak);
+    a.mastered = a.mastered && w.mastered;
+  }
+  s.attempts = s.attempts.concat(GD.clone(incoming.attempts || []));
+  return s;
+};
+
+GD.importInto = async function (current, text, mode) {
+  const inc = await GD.parseBackup(text);
+  if (mode === 'merge') return GD.mergeState(current, inc);
+  return { ...inc, options: { ...current.options } };
+};
+
+GD.needsBackupReminder = function (state, now = new Date()) {
+  if (!Object.keys(state.dictations).length) return false;
+  const last = state.options.lastExport;
+  return !last || now - new Date(last) > 14 * 864e5;
+};
+
+// Magatzem en memòria (tests i ordinador sense IndexedDB).
+GD.memStore = function () {
+  let data = null;
+  return { async load() { return data ? GD.clone(data) : GD.emptyState(); }, async save(s) { data = GD.clone(s); } };
+};
+
+// Magatzem IndexedDB: BD guaitaDictat, store state, clau main.
+GD.idbStore = function () {
+  let dbp = null;
+  const open = () => (dbp ||= new Promise((res, rej) => {
+    const rq = indexedDB.open('guaitaDictat', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('state');
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => rej(rq.error);
+  }).then((db) => { try { navigator.storage?.persist?.(); } catch (e) {} return db; }));
+  const tx = (mode, fn) => open().then((db) => new Promise((res, rej) => {
+    const t = db.transaction('state', mode);
+    const rq = fn(t.objectStore('state'));
+    t.oncomplete = () => res(rq && rq.result);
+    t.onerror = () => rej(t.error);
+  }));
+  return {
+    open,
+    async load() { const s = await tx('readonly', (st) => st.get('main')); return s ? GD.normalizeState(s) : GD.emptyState(); },
+    async save(s) {
+      await tx('readwrite', (st) => st.put(s, 'main'));
+      try { localStorage.setItem('guaitaDictat.opts', JSON.stringify(s.options)); } catch (e) {}
+    },
+  };
+};
+
+// ── veu
+GD.NO_VOICE_MSG = "Aquest iPad no té cap veu en català. Ves a Ajustos → Accessibilitat → Contingut parlat → Veus → Català, descarrega'n una (per exemple, Montserrat) i torna a obrir guaitaDictat.";
+
+const isCa = (v) => /^ca([-_]|$)/i.test(v.lang || '');
+GD.pickVoice = function (voices, preferredURI) {
+  const list = Array.from(voices || []);
+  return list.find((v) => preferredURI && v.voiceURI === preferredURI && isCa(v)) || list.find(isCa) || null;
+};
+GD.voiceStatus = (voices, preferredURI) => (GD.pickVoice(voices, preferredURI) ? { ok: true } : { ok: false, msg: GD.NO_VOICE_MSG });
+
+// Guió com una mestra: sencer, cada frase dues vegades, sencer.
+GD.buildScript = function (text, maxWords) {
+  const whole = GD.cleanText(text).replace(/\n+/g, ' ');
+  const sc = [{ type: 'say', text: whole }, { type: 'pause', ms: 1500 }];
+  GD.splitPhrases(GD.cleanText(text), maxWords).forEach((ph, k) => {
+    sc.push({ type: 'say', text: ph, phrase: k }, { type: 'pause', ms: 4000 }, { type: 'say', text: ph, phrase: k }, { type: 'pause', ms: 6000 });
+  });
+  sc.push({ type: 'say', text: whole });
+  return sc;
+};
+
+GD.Player = class {
+  constructor(script, io, { rate = 0.85 } = {}) {
+    this.script = script; this.io = io; this.rate = rate;
+    this.idx = 0; this.playing = false; this.done = false; this.cbs = [];
+  }
+  onStep(cb) { this.cbs.push(cb); }
+  get phrase() {
+    for (let k = Math.min(this.idx, this.script.length - 1); k >= 0; k--) if (this.script[k].phrase != null) return this.script[k].phrase;
+    return -1;
+  }
+  firstOf(ph) { return this.script.findIndex((s) => s.phrase === ph); }
+  async play() {
+    if (this.playing) return;
+    if (this.done) { this.idx = 0; this.done = false; }
+    this.playing = true;
+    while (this.playing && this.idx < this.script.length) {
+      const step = this.script[this.idx];
+      if (step.type === 'say') await this.io.speak(step.text, this.rate);
+      else await this.io.wait(step.ms / Math.max(this.rate, 0.5));
+      if (!this.playing) break;
+      this.idx++;
+      if (step.type === 'say') this.cbs.forEach((cb) => cb(step, this.idx - 1));
+    }
+    if (this.idx >= this.script.length) this.done = true;
+    this.playing = false;
+  }
+  pause() { this.playing = false; this.io.cancel?.(); }
+  repeatPhrase() { const ph = this.phrase; if (ph >= 0) this.idx = this.firstOf(ph); }
+  prevPhrase() { const ph = this.phrase; this.idx = ph > 0 ? this.firstOf(ph - 1) : 0; }
+  slower() { this.rate = Math.max(0.5, Math.round((this.rate - 0.1) * 100) / 100); }
+};
+
+// Entrada/sortida real amb speechSynthesis.
+GD.speechIO = function (getVoice) {
+  let waitTimer = null, waitDone = null;
+  return {
+    speak(text, rate) {
+      return new Promise((res) => {
+        const u = new SpeechSynthesisUtterance(text);
+        const v = getVoice();
+        u.lang = v ? v.lang : 'ca-ES';
+        try { if (v) u.voice = v; } catch (e) {}
+        u.rate = rate;
+        u.onend = u.onerror = () => res();
+        speechSynthesis.speak(u);
+      });
+    },
+    wait(ms) { return new Promise((res) => { waitDone = res; waitTimer = setTimeout(res, ms); }); },
+    cancel() { try { speechSynthesis.cancel(); } catch (e) {} clearTimeout(waitTimer); if (waitDone) waitDone(); },
+  };
+};
+
+// ── entorn
+// iPhone/iPad, inclòs l'iPad que s'identifica com a Mac però té pantalla tàctil.
+GD.isAppleTouch = (ua, maxTouchPoints) => /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && maxTouchPoints > 1);
+GD.mustInstall = (ua, maxTouchPoints, standalone) => GD.isAppleTouch(ua, maxTouchPoints) && !standalone;
+GD.isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+GD.registerSW = function () {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+};
+
+// ── ui
+const esc = GD.esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ui = GD.ui = { tab: 'dictats', views: {}, acts: {}, binds: {}, draft: null, msg: '' };
+let store = null;
+GD.state = GD.emptyState();
+GD.useStore = (s) => { store = s; };
+GD.commit = async function (s) { GD.state = s; await store.save(s); ui.render(); };
+const today = () => new Date().toISOString().slice(0, 10);
+const $ = (sel) => document.querySelector(sel);
+const pendingOf = (s, id) => Object.values(s.words).filter((w) => !w.mastered && w.dictations.includes(id)).length;
+
+const LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="#C6FF00"/><rect x="13" y="1" width="10" height="10" rx="2" fill="#FF2ECC"/><rect x="1" y="13" width="10" height="10" rx="2" fill="#00E5FF"/><rect x="13" y="13" width="10" height="10" rx="2" fill="#FFE500"/></svg>';
+const TABS = [['dictats', 'Dictats'], ['practicar', 'Practicar'], ['paraules', 'Paraules'], ['opcions', '⚙ Opcions']];
+
+ui.render = function () {
+  const app = document.getElementById('app');
+  document.documentElement.className = 'size-' + (GD.state.options.size || 'M');
+  const view = ui.views[ui.tab] || (() => '');
+  app.innerHTML = `<header>${LOGO}<span class="marca">guaitaDictat</span><span class="versio">v${GD.VERSION}</span></header>
+<nav class="pestanyes">${TABS.map(([k, l]) => `<button data-tab="${k}"${ui.tab === k ? ' aria-current="page"' : ''}>${l}</button>`).join('')}</nav>
+<main id="main">${ui.banner ? ui.banner() : ''}${view()}</main>`;
+  ui.after?.();
+  ui.after = null;
+};
+
+ui.go = (tab) => { ui.tab = tab; ui.msg = ''; ui.render(); window.scrollTo?.(0, 0); };
+
+function wire(app) {
+  app.addEventListener('click', (ev) => {
+    const t = ev.target.closest('[data-tab],[data-act]');
+    if (!t || t.disabled) return;
+    if (t.dataset.tab) return ui.go(t.dataset.tab);
+    const fn = ui.acts[t.dataset.act];
+    if (fn) fn(t, ev);
+  });
+  const onField = (ev) => { const fn = ui.binds[ev.target.id]; if (fn) fn(ev.target, ev); };
+  app.addEventListener('input', onField);
+  app.addEventListener('change', onField);
+}
+
+const INSTALL_STEPS = `<ol><li>Toca el botó <b>Comparteix</b> (el quadrat amb la fletxa cap amunt).</li>
+<li>Tria <b>Afegeix a la pantalla d'inici</b>.</li>
+<li>Toca <b>Afegeix</b> i obre guaitaDictat des de la nova icona.</li></ol>`;
+const GATE = `<div class="porta"><img src="../icones/icona-180.png" alt="">
+<h2>Instal·la guaitaDictat</h2>
+<p>Perquè els teus dictats no es perdin, afegeix l'app a la pantalla d'inici:</p>
+${INSTALL_STEPS}
+<p><button class="discret" data-gate="skip">Continua sense instal·lar</button></p></div>`;
+const GATE_DIALOG = `<div class="fons-finestra"><div class="finestra" role="dialog" aria-modal="true" aria-labelledby="tFin">
+<h2 id="tFin">Segur que no la vols instal·lar?</h2>
+<p>Si no instal·les l'app, els dictats es guarden només a Safari. Si més endavant la instal·les, l'app començarà buida: per passar-hi la feina hauràs d'exportar una còpia des de Safari (<b>Opcions → Exporta una còpia</b>) i importar-la a l'app.</p>
+<p>A més, Safari pot esborrar les dades si fa dies que no obres la pàgina.</p>
+<div class="fila final"><button class="btn" data-gate="continue">Continua igualment</button><button class="btn prim" data-gate="install">L'instal·laré</button></div></div></div>`;
+const SKIP_KEY = 'guaitaDictat.skipInstall';
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+// Pantalla d'instal·lació (iPad/iPhone a Safari). Es resol quan l'alumne tria continuar sense instal·lar.
+function installGate(app) {
+  return new Promise((resolve) => {
+    app.innerHTML = GATE;
+    const onClick = (ev) => {
+      const b = ev.target.closest('[data-gate]');
+      if (!b) return;
+      const g = b.dataset.gate;
+      if (g === 'skip') { app.insertAdjacentHTML('beforeend', GATE_DIALOG); app.querySelector('[data-gate=install]').focus?.(); }
+      else if (g === 'install') app.querySelector('.fons-finestra')?.remove();
+      else if (g === 'continue') { lsSet(SKIP_KEY, '1'); app.removeEventListener('click', onClick); resolve(); }
+    };
+    app.addEventListener('click', onClick);
+  });
+}
+
+GD.boot = async function () {
+  const app = document.getElementById('app');
+  ui.safari = GD.mustInstall(navigator.userAgent, navigator.maxTouchPoints || 0, GD.isStandalone());
+  if (ui.safari && lsGet(SKIP_KEY) !== '1') await installGate(app);
+  if (!store) store = typeof indexedDB !== 'undefined' ? GD.idbStore() : GD.memStore();
+  try { GD.state = await store.load(); } catch (e) { GD.state = GD.emptyState(); ui.msg = "No s'han pogut llegir les dades guardades."; }
+  wire(app);
+  GD.registerSW();
+  ui.render();
+};
+
+// ── ui: dictats
+function photoToDataURL(file) {
+  return new Promise((res) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          res(c.toDataURL('image/jpeg', 0.8));
+        } catch (e) { res(r.result); }
+      };
+      img.onerror = () => res(null);
+      img.src = r.result;
+    };
+    r.onerror = () => res(null);
+    r.readAsDataURL(file);
+  });
+}
+
+// Text amb cada paraula com a botó tocable.
+GD.wordButtons = function (text, cls) {
+  const t = GD.cleanText(text);
+  let out = '', last = 0;
+  GD.tokenize(t).forEach((tok, k) => {
+    out += esc(t.slice(last, tok.i)) + `<button class="paraula ${cls(tok.w)}" data-act="paraula" data-w="${esc(tok.w)}" data-k="${k}">${esc(tok.w)}</button>`;
+    last = tok.i + tok.w.length;
+  });
+  return (out + esc(t.slice(last))).replace(/\n\n/g, '<br><br>');
+};
+
+function listView() {
+  const ds = Object.values(GD.state.dictations).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const items = ds.map((d) => `<div class="dictat"><div><div class="titol">${esc(d.title || 'Sense títol')}</div>
+<div class="info">${esc(d.date)} · ${GD.tokenize(d.text).length} paraules · ${pendingOf(GD.state, d.id)} per reforçar</div></div>
+<span class="espai"></span><button class="btn" data-act="edita" data-id="${esc(d.id)}">Edita</button>
+<button class="btn prim" data-act="practica" data-id="${esc(d.id)}">Practica</button></div>`).join('');
+  return `<div class="fila"><h2>Els meus dictats</h2><span class="espai"></span><button class="btn prim" data-act="nou">＋ Nou dictat</button></div>
+${ui.msg ? `<p class="error">${esc(ui.msg)}</p>` : ''}
+${items || `<div class="buit"><p>Encara no hi ha cap dictat.</p><p>Fes una foto del full de la mestra, copia'n el text i enganxa'l aquí.</p>${ui.exampleBtn ? ui.exampleBtn() : ''}</div>`}`;
+}
+
+function editTextView(d) {
+  return `<h2>${d.isNew ? 'Nou dictat' : 'Edita el dictat'}</h2>
+<label class="camp" for="dTitol">Títol</label><input class="text" id="dTitol" value="${esc(d.title)}" placeholder="Per exemple: Dictat 5 — La tardor">
+<label class="camp" for="dData">Data del dictat</label><input type="date" id="dData" value="${esc(d.date)}">
+<label class="camp" for="dText">Text del dictat</label>
+<p class="ajuda">Fes una foto del full amb la Càmera, mantén premut el text de la foto i toca <b>Copia</b>. Després enganxa'l aquí. També el pots escriure.</p>
+<div class="full"><textarea id="dText" autocorrect="on" autocapitalize="sentences" spellcheck="true" placeholder="Enganxa o escriu aquí el text…">${esc(d.text)}</textarea></div>
+<label class="camp" for="dFoto">Foto del full (opcional)</label><input type="file" id="dFoto" accept="image/*">
+${d.photo ? `<img class="foto-mini" src="${esc(d.photo)}" alt="Foto del full">` : ''}
+${ui.msg ? `<p class="error">${esc(ui.msg)}</p>` : ''}
+<div class="fila final">${d.isNew ? '' : `<button class="btn perill" data-act="esborra">${d.confirmDel ? 'Segur? Toca per esborrar-lo' : 'Esborra'}</button>`}
+<span class="espai"></span><button class="btn" data-act="cancel">Cancel·la</button><button class="btn prim" data-act="revisa">Revisa el text</button></div>`;
+}
+
+function reviewView(d) {
+  return `<h2>Revisa el text</h2>
+<p class="ajuda">Compara'l amb el full paraula per paraula. Si la mestra ha marcat paraules, toca-les perquè quedin en groc.</p>
+<div class="revisa${d.photo ? ' amb-foto' : ''}">${d.photo ? `<img src="${esc(d.photo)}" alt="Foto del full">` : ''}
+<div class="full"><div class="tinta">${GD.wordButtons(d.text, (w) => (d.teacherWords.includes(w) ? 'mestra' : ''))}</div></div></div>
+<label class="fila"><input type="checkbox" id="igual"${d.same ? ' checked' : ''}> El text és igual que el full</label>
+<div class="fila final"><button class="btn" data-act="editaText">Torna a editar</button><button class="btn prim" data-act="desa"${d.same ? '' : ' disabled'}>Desa</button></div>`;
+}
+
+ui.views.dictats = () => {
+  const d = ui.draft;
+  if (!d) return listView();
+  return d.step === 'revisa' ? reviewView(d) : editTextView(d);
+};
+
+Object.assign(ui.binds, {
+  dTitol: (el) => { ui.draft.title = el.value; },
+  dData: (el) => { ui.draft.date = el.value; },
+  dText: (el) => { ui.draft.text = el.value; },
+  dFoto: async (el, ev) => {
+    if (ev.type !== 'change' || !el.files[0]) return;
+    ui.draft.photo = await photoToDataURL(el.files[0]);
+    ui.render();
+  },
+  igual: (el) => { ui.draft.same = el.checked; const b = $('[data-act=desa]'); if (b) b.disabled = !el.checked; },
+});
+
+Object.assign(ui.acts, {
+  nou: () => { ui.draft = { isNew: true, id: null, title: '', date: today(), text: '', photo: null, teacherWords: [], step: 'text', same: false }; ui.msg = ''; ui.render(); },
+  edita: (b) => {
+    const d = GD.state.dictations[b.dataset.id];
+    ui.draft = { isNew: false, ...GD.clone(d), step: 'text', same: false, confirmDel: false };
+    ui.msg = ''; ui.go('dictats');
+  },
+  cancel: () => { ui.draft = null; ui.msg = ''; ui.render(); },
+  revisa: () => {
+    if (!GD.tokenize(ui.draft.text).length) { ui.msg = 'Escriu o enganxa el text del dictat abans de continuar.'; return ui.render(); }
+    ui.draft.text = GD.cleanText(ui.draft.text);
+    ui.draft.step = 'revisa'; ui.msg = ''; ui.render();
+  },
+  editaText: () => { ui.draft.step = 'text'; ui.draft.same = false; ui.render(); },
+  paraula: (b) => {
+    if (ui.tab !== 'dictats' || !ui.draft) return ui.acts.paraulaPractica?.(b);
+    const w = b.dataset.w, tw = ui.draft.teacherWords;
+    const k = tw.indexOf(w);
+    if (k >= 0) tw.splice(k, 1); else tw.push(w);
+    document.querySelectorAll('.paraula').forEach((x) => { if (x.dataset.w === w) x.classList.toggle('mestra', k < 0); });
+  },
+  desa: async () => {
+    const d = ui.draft;
+    const id = d.id || 'd' + Date.now().toString(36);
+    const s = GD.upsertDictation(GD.state, { id, title: d.title.trim(), date: d.date, text: d.text, teacherWords: d.teacherWords, photo: d.photo });
+    ui.draft = null;
+    await GD.commit(s);
+  },
+  esborra: async () => {
+    if (!ui.draft.confirmDel) { ui.draft.confirmDel = true; return ui.render(); }
+    const id = ui.draft.id;
+    ui.draft = null;
+    await GD.commit(GD.removeDictation(GD.state, id));
+  },
+});
+
+// ── ui: practicar
+GD.voices = () => { try { return window.speechSynthesis ? speechSynthesis.getVoices() : []; } catch (e) { return []; } };
+const curVoice = () => GD.pickVoice(GD.voices(), GD.state.options.voiceURI);
+const getIO = () => GD.io || (GD.io = GD.speechIO(curVoice));
+try { window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (ui.tab === 'practicar' || ui.tab === 'opcions') ui.render(); }); } catch (e) {}
+
+ui.prac = { stage: 'setup', id: '', mode: 'teclat' };
+const PRAISE = ['Molt bé!', 'Fantàstic!', 'Ho has clavat!', 'Genial!'];
+const CHEER = ['Ja falta poc!', "Vas millorant, segueix així!", 'Amb una mica més de pràctica ho tindràs!'];
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+// Resultat: el text original (amb la puntuació) i les errades encerclades com ho faria la mestra.
+GD.resultHTML = function (text, rows) {
+  const t = GD.cleanText(text), toks = GD.tokenize(t);
+  let out = '', last = 0, k = 0;
+  for (const r of rows) {
+    if (r.kind === 'extra') { out += ` <s class="malament">${esc(r.typed)}</s>`; continue; }
+    const tok = toks[k++];
+    out += esc(t.slice(last, tok.i));
+    last = tok.i + tok.w.length;
+    if (r.kind === 'ok') out += esc(tok.w);
+    else if (r.kind === 'missing') out += `<span class="errada falta">${esc(tok.w)}</span>`;
+    else out += `<span class="errada">${r.typed ? `<span class="escrit">${esc(r.typed)}</span>` : ''}${esc(tok.w)}</span>`;
+  }
+  return (out + esc(t.slice(last))).replace(/\n\n/g, '<br><br>');
+};
+
+// Files de correcció del mode paper: només les aparicions tocades (per índex) són errades.
+GD.paperRows = (text, markedIdx) => GD.tokenize(GD.cleanText(text)).map((t, k) => ({ ref: t.w, typed: null, kind: markedIdx.has(k) ? 'wrong' : 'ok' }));
+
+function setupView() {
+  const ds = Object.values(GD.state.dictations).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  if (!ds.length) return `<h2>Practicar</h2><div class="buit"><p>Primer has d'afegir un dictat a la pestanya <b>Dictats</b>.</p></div>`;
+  const p = ui.prac;
+  return `<h2>Practicar un dictat</h2>
+<label class="camp" for="pAbast">Quin dictat?</label>
+<select id="pAbast"><option value=""${p.id ? '' : ' selected'}>Tots els dictats (l'app en tria un)</option>
+${ds.map((d) => `<option value="${esc(d.id)}"${p.id === d.id ? ' selected' : ''}>${esc(d.title || 'Sense títol')} (${esc(d.date)})</option>`).join('')}</select>
+<label class="camp">Com l'escriuràs?</label>
+<div class="fila"><button class="btn${p.mode === 'teclat' ? ' prim' : ''}" data-act="mode" data-mode="teclat">⌨️ Amb el teclat</button>
+<button class="btn${p.mode === 'paper' ? ' prim' : ''}" data-act="mode" data-mode="paper">✏️ En paper</button></div>
+<p class="ajuda">${p.mode === 'paper' ? "Escriu-lo a mà en un full. Quan acabis, tu mateix marcaràs les paraules que t'hagin sortit malament." : "L'escriuràs a l'iPad i l'app el corregirà."}</p>
+<div class="fila final"><button class="btn prim" data-act="comenca">Comença el dictat</button></div>`;
+}
+
+function voiceBar() {
+  const st = GD.voiceStatus(GD.voices(), GD.state.options.voiceURI);
+  if (!st.ok) return `<div class="avis">${esc(st.msg)}</div>`;
+  const pl = ui.player;
+  return `<div class="barra-veu"><button class="btn" data-act="veuPrev" aria-label="Frase anterior">⏮</button>
+<button class="btn prim play" data-act="veuPlay">${pl && pl.playing ? '⏸ Pausa' : pl && pl.idx > 0 && !pl.done ? '▶︎ Continua' : '▶︎ Escolta'}</button>
+<button class="btn" data-act="veuRep" aria-label="Repeteix la frase">🔁</button>
+<button class="btn" data-act="veuLent" aria-label="Més a poc a poc">🐢</button></div>`;
+}
+
+function dictatView() {
+  const p = ui.prac, d = GD.state.dictations[p.id];
+  return `<h2>${esc(d.title || 'Dictat')}</h2>
+<p class="ajuda">Toca <b>Escolta</b>: primer el sentiràs sencer, després frase a frase (dues vegades) i al final un altre cop sencer.</p>
+<p class="estat-veu" id="estatVeu"></p>
+${p.mode === 'teclat'
+    ? `<div class="full"><textarea id="pText" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="Escriu aquí el que sents…">${esc(p.typed || '')}</textarea></div>`
+    : `<div class="full"><div class="tinta">Escriu el dictat al teu full de paper.</div></div>`}
+<div class="fila final"><button class="btn" data-act="cancelPrac">Surt</button><button class="btn prim" data-act="acabat">He acabat</button></div>
+${voiceBar()}`;
+}
+
+function paperReviewView() {
+  const d = GD.state.dictations[ui.prac.id];
+  return `<h2>Corregeix el teu full</h2>
+<p class="ajuda">Compara el teu full amb aquest text. Toca les paraules que hagis escrit malament (o que t'hagis saltat).</p>
+<div class="full"><div class="tinta">${GD.wordButtons(d.text, () => '')}</div></div>
+<div class="fila final"><button class="btn prim" data-act="confirma">Ja està</button></div>`;
+}
+
+function resultView() {
+  const p = ui.prac, n = GD.countErrors(p.rows);
+  return `<h2>Resultat</h2>
+<p class="recompte${n ? '' : ' zero'}">${n ? `${n} ${n === 1 ? 'errada' : 'errades'} — ${pick(CHEER)}` : `Cap errada. ${pick(PRAISE)}`}</p>
+<div class="full"><div class="tinta">${GD.resultHTML(GD.state.dictations[p.id].text, p.rows)}</div></div>
+${n ? `<p class="ajuda">Les paraules encerclades han anat a la llista de paraules per reforçar.${p.rows.some((r) => r.kind === 'missing') ? " Les encerclades amb punts són les que t'has saltat." : ''}</p>` : ''}
+<div class="fila final"><button class="btn" data-act="tornaPrac">Un altre dictat</button>${n ? '<button class="btn prim" data-act="aExercicis">Practica les paraules</button>' : ''}</div>`;
+}
+
+ui.views.practicar = () => ({ setup: setupView, dictat: dictatView, revisaPaper: paperReviewView, resultat: resultView }[ui.prac.stage] || setupView)();
+
+function stopPlayer() { if (ui.player) { ui.player.pause(); ui.player = null; } }
+function updateBar() {
+  const bar = $('.barra-veu');
+  if (bar) bar.outerHTML = voiceBar();
+  const st = $('#estatVeu'), pl = ui.player;
+  if (st && pl) {
+    const n = new Set(pl.script.filter((s) => s.phrase != null).map((s) => s.phrase)).size;
+    st.textContent = pl.done ? 'Dictat acabat. Repassa el que has escrit.' : pl.phrase >= 0 ? `Frase ${pl.phrase + 1} de ${n}` : '';
+  }
+}
+
+Object.assign(ui.binds, {
+  pAbast: (el) => { ui.prac.id = el.value; },
+  pText: (el) => { ui.prac.typed = el.value; },
+});
+
+async function finish(rows) {
+  const p = ui.prac;
+  p.rows = rows; p.stage = 'resultat';
+  await GD.commit(GD.applyDictation(GD.state, { dictationId: p.id, mode: p.mode, rows, date: new Date().toISOString() }));
+}
+
+Object.assign(ui.acts, {
+  practica: (b) => { stopPlayer(); ui.prac = { stage: 'setup', id: b.dataset.id, mode: ui.prac.mode }; ui.go('practicar'); },
+  mode: (b) => { ui.prac.mode = b.dataset.mode; ui.render(); },
+  comenca: () => {
+    const p = ui.prac;
+    if (!p.id) p.id = GD.pickDictation(GD.state);
+    p.chosen = p.id; p.typed = ''; p.marked = []; p.stage = 'dictat';
+    const d = GD.state.dictations[p.id];
+    ui.player = new GD.Player(GD.buildScript(d.text, GD.state.options.phraseMaxWords), getIO(), { rate: GD.state.options.rate });
+    ui.player.onStep(updateBar);
+    ui.render();
+  },
+  veuPlay: async () => {
+    const pl = ui.player;
+    if (!pl) return;
+    if (pl.playing) { pl.pause(); return updateBar(); }
+    const run = pl.play();
+    updateBar();
+    await run;
+    updateBar();
+  },
+  veuRep: () => { const pl = ui.player; if (!pl) return; const was = pl.playing; pl.pause(); pl.repeatPhrase(); if (was || pl.idx >= 0) ui.acts.veuPlay(); },
+  veuPrev: () => { const pl = ui.player; if (!pl) return; pl.pause(); pl.prevPhrase(); ui.acts.veuPlay(); },
+  veuLent: () => { const pl = ui.player; if (!pl) return; pl.slower(); updateBar(); },
+  cancelPrac: () => { stopPlayer(); ui.prac.stage = 'setup'; ui.render(); },
+  acabat: async () => {
+    stopPlayer();
+    const p = ui.prac;
+    if (p.mode === 'paper') { p.stage = 'revisaPaper'; return ui.render(); }
+    await finish(GD.correct(GD.state.dictations[p.id].text, p.typed || ''));
+  },
+  paraulaPractica: (b) => {
+    if (ui.prac.stage !== 'revisaPaper') return;
+    b.classList.toggle('marcada');
+  },
+  confirma: async () => {
+    const marked = new Set(Array.from(document.querySelectorAll('.paraula.marcada'), (b) => +b.dataset.k));
+    await finish(GD.paperRows(GD.state.dictations[ui.prac.id].text, marked));
+  },
+  tornaPrac: () => { ui.prac = { stage: 'setup', id: '', mode: ui.prac.mode }; ui.render(); },
+  aExercicis: () => { const id = ui.prac.id; ui.prac = { stage: 'setup', id: '', mode: ui.prac.mode }; ui.exScope = id; ui.go('paraules'); },
+});
+
+// ── ui: paraules i exercicis
+ui.exTipus = 'mix';
+const TIPUS = [['mix', '🎲 Barrejat'], ['escolta', '👂 Escolta i escriu'], ['lletres', '🔤 Completa les lletres'], ['quiz', '✅ Quiz']];
+const hasVoice = () => GD.voiceStatus(GD.voices(), GD.state.options.voiceURI).ok;
+const sayWord = (w) => { if (hasVoice()) getIO().speak(w, GD.state.options.rate); };
+const dots = (w) => '●'.repeat(Math.min(w.streak, GD.state.options.masterStreak)) + '○'.repeat(Math.max(0, GD.state.options.masterStreak - w.streak));
+
+function wordsListView() {
+  const all = Object.values(GD.state.words).sort((a, b) => b.errors - a.errors || a.w.localeCompare(b.w, 'ca'));
+  const pend = all.filter((w) => !w.mastered), done = all.filter((w) => w.mastered);
+  const ds = Object.values(GD.state.dictations);
+  const card = (w) => `<div class="par"><b>${esc(w.w)}</b><span class="font">${w.sources.includes('mestra') ? '🖍️' : ''}${w.sources.includes('errada') ? ` ✗${w.errors}` : ''}</span><span class="ratxa" aria-label="ratxa ${w.streak}">${dots(w)}</span></div>`;
+  if (!all.length) return `<h2>Paraules per reforçar</h2><div class="buit"><p>Encara no n'hi ha cap. Hi aniran les paraules que marqui la mestra i les que t'equivoquis als dictats.</p></div>`;
+  return `<h2>Paraules per reforçar</h2>
+${pend.length ? `<label class="camp" for="eAbast">De quin dictat?</label>
+<select id="eAbast"><option value="">De tots els dictats</option>${ds.map((d) => `<option value="${esc(d.id)}"${ui.exScope === d.id ? ' selected' : ''}>${esc(d.title || 'Sense títol')}</option>`).join('')}</select>
+<label class="camp">Exercici</label>
+<div class="fila">${TIPUS.filter(([k]) => k !== 'escolta' || hasVoice()).map(([k, l]) => `<button class="btn${ui.exTipus === k ? ' prim' : ''}" data-act="exTipus" data-tipus="${k}">${l}</button>`).join('')}</div>
+<div class="fila final"><button class="btn prim" data-act="exComenca">Comença (${Math.min(GD.state.options.sessionSize, pend.length)} paraules)</button></div>
+<p class="ajuda">Quan encertis una paraula ${GD.state.options.masterStreak} vegades seguides, passarà a «Ja les saps».</p>
+<div class="llista-par">${pend.map(card).join('')}</div>` : '<p class="be">Les saps totes! 🎉</p>'}
+<details><summary>Ja les saps (${done.length})</summary><div class="llista-par">${done.map(card).join('')}</div></details>`;
+}
+
+function exItemView() {
+  const ex = ui.ex, it = ex.items[ex.k];
+  const head = `<p class="ajuda">Paraula ${ex.k + 1} de ${ex.items.length}</p>`;
+  let body = '';
+  const fb = ex.feedback;
+  if (it.type === 'quiz') {
+    body = `<p>Quina és la manera correcta d'escriure-la?${hasVoice() ? ' <button class="btn" data-act="exDiu">🔊</button>' : ''}</p>
+<div class="opcions-quiz">${it.opts.map((o) => `<button data-act="exTria" data-o="${esc(o)}"${fb ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+  } else if (it.type === 'lletres') {
+    let k = 0, html = '';
+    const m = it.mask;
+    for (let i = 0; i < it.key.length;) {
+      const h = m.hidden.find((x) => x.i === i);
+      if (h) { html += `<input class="text" id="exL${k}" data-k="${k}" maxlength="${h.len + 1}" size="${h.len + 1}" style="width:${h.len + 1.6}em;display:inline-block;padding:.2rem" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"${fb ? ' disabled' : ''}>`; k++; i += h.len; }
+      else { html += esc(it.key[i]); i++; }
+    }
+    body = `<p>Quines lletres hi falten?${hasVoice() ? ' <button class="btn" data-act="exDiu">🔊</button>' : ''}</p>
+<p class="gran" aria-label="${esc(m.masked)}">${html}</p>
+${fb ? '' : '<div class="fila final"><button class="btn prim" data-act="exComprova">Comprova</button></div>'}`;
+  } else {
+    body = `<p>Escolta la paraula i escriu-la. <button class="btn" data-act="exDiu">🔊 Torna-la a dir</button></p>
+<input class="text" id="exResp" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"${fb ? ' disabled' : ''}>
+${fb ? '' : '<div class="fila final"><button class="btn prim" data-act="exComprova">Comprova</button></div>'}`;
+  }
+  const fbHTML = !fb ? '' : fb.ok
+    ? `<p class="be">${pick(PRAISE)}</p>`
+    : `<p><span class="malament">És així:</span> <span class="gran">${esc(it.key)}</span></p>`;
+  return `<h2>Exercicis</h2>${head}<div class="exercici">${body}${fbHTML}
+${fb ? '<div class="fila final"><button class="btn prim" data-act="exSeg">Següent</button></div>' : ''}</div>`;
+}
+
+function exEndView() {
+  const ex = ui.ex;
+  return `<h2>Exercicis acabats</h2><div class="exercici"><p class="gran">${ex.okCount} / ${ex.items.length}</p>
+<p>${ex.okCount === ex.items.length ? pick(PRAISE) : pick(CHEER)}</p>
+<div class="fila final"><button class="btn prim" data-act="exFi">Torna a la llista</button></div></div>`;
+}
+
+ui.views.paraules = () => (!ui.ex ? wordsListView() : ui.ex.k >= ui.ex.items.length ? exEndView() : exItemView());
+
+function makeItem(key, idx) {
+  const w = GD.state.words[key];
+  let type = ui.exTipus;
+  if (type === 'mix') type = ['quiz', 'lletres', 'escolta'][idx % 3];
+  if (type === 'escolta' && !hasVoice()) type = 'quiz';
+  const it = { key, type };
+  if (type === 'quiz') it.opts = GD.quizOptions(key, w.wrongForms, 4);
+  if (type === 'lletres') it.mask = GD.maskWord(key, w.wrongForms.at(-1));
+  return it;
+}
+function speakCurrent() { const ex = ui.ex; const it = ex && ex.items[ex.k]; if (it) sayWord(it.key); }
+
+async function answer(ok, typed) {
+  const ex = ui.ex, it = ex.items[ex.k];
+  ex.feedback = { ok, typed };
+  if (ok) ex.okCount++; else sayWord(it.key);
+  await GD.commit(GD.applyAnswer(GD.state, it.key, ok, typed));
+}
+
+Object.assign(ui.binds, { eAbast: (el) => { ui.exScope = el.value; } });
+Object.assign(ui.acts, {
+  exTipus: (b) => { ui.exTipus = b.dataset.tipus; ui.render(); },
+  exComenca: () => {
+    const keys = GD.selectWords(GD.state, { dictationId: ui.exScope || null, n: GD.state.options.sessionSize });
+    if (!keys.length) return;
+    ui.ex = { items: keys.map(makeItem), k: 0, okCount: 0, feedback: null };
+    ui.render();
+    speakCurrent();
+  },
+  exDiu: speakCurrent,
+  exTria: (b) => answer(b.dataset.o === ui.ex.items[ui.ex.k].key, b.dataset.o),
+  exComprova: () => {
+    const it = ui.ex.items[ui.ex.k];
+    if (it.type === 'lletres') {
+      const ans = Array.from(document.querySelectorAll('[id^=exL]'), (x) => x.value.trim());
+      let typed = it.key;
+      for (let k = it.mask.hidden.length - 1; k >= 0; k--) { const h = it.mask.hidden[k]; typed = typed.slice(0, h.i) + (ans[k] || '') + typed.slice(h.i + h.len); }
+      return answer(GD.checkMasked(it.key, it.mask.hidden, ans), typed);
+    }
+    const v = ($('#exResp')?.value || '').trim();
+    return answer(GD.cleanText(v) === it.key, v);
+  },
+  exSeg: () => { ui.ex.k++; ui.ex.feedback = null; ui.render(); speakCurrent(); },
+  exFi: () => { ui.ex = null; ui.render(); },
+});
+
+// ── ui: opcions i còpia de seguretat
+ui.impMode = 'merge';
+const safariStrip = () => (!ui.safari ? '' : `<div class="franja-safari fila"><span>Estàs fent servir guaitaDictat des de Safari. Fes còpies de seguretat sovint.</span><span class="espai"></span><button class="discret" data-act="comInstal">Com instal·lar-la</button></div>
+${ui.showInstall ? `<div class="avis">${INSTALL_STEPS}<p class="ajuda">Recorda: l'app instal·lada començarà buida. Abans, exporta una còpia a <b>Opcions</b> i després importa-la a l'app.</p><div class="fila final"><button class="btn" data-act="comInstal">Tanca</button></div></div>` : ''}`);
+ui.acts.comInstal = () => { ui.showInstall = !ui.showInstall; ui.render(); };
+ui.banner = () => safariStrip() + (ui.tab === 'dictats' && !ui.draft && GD.needsBackupReminder(GD.state, new Date())
+  ? `<div class="avis fila"><span>Fa dies que no fas una còpia de seguretat dels teus dictats.</span><span class="espai"></span><button class="btn" data-act="exporta">Fes-la ara</button></div>` : '');
+
+const range = (a, b, step = 1) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, k) => a + k * step);
+const selOpt = (id, vals, cur, fmt = (v) => v) => `<select id="${id}">${vals.map((v) => `<option value="${v}"${+cur === v ? ' selected' : ''}>${fmt(v)}</option>`).join('')}</select>`;
+
+ui.views.opcions = () => {
+  const o = GD.state.options;
+  const cas = GD.voices().filter((v) => /^ca([-_]|$)/i.test(v.lang || ''));
+  const cur = GD.pickVoice(GD.voices(), o.voiceURI);
+  const imp = ui.imp;
+  return `<h2>Opcions</h2>
+<label class="camp" for="oVeu">Veu</label>
+${cas.length ? `<select id="oVeu">${cas.map((v) => `<option value="${esc(v.voiceURI)}"${cur && cur.voiceURI === v.voiceURI ? ' selected' : ''}>${esc(v.name || v.voiceURI)}</option>`).join('')}</select>
+<div class="fila" style="margin-top:.5rem"><button class="btn" data-act="provaVeu">🔊 Prova la veu</button></div>` : `<div class="avis">${esc(GD.NO_VOICE_MSG)}</div>`}
+<label class="camp" for="oVel">Velocitat de la veu</label>${selOpt('oVel', [0.6, 0.7, 0.8, 0.85, 0.9, 1], o.rate, (v) => ({ 0.6: 'Molt lenta', 0.7: 'Lenta', 0.8: 'Una mica lenta', 0.85: 'Normal', 0.9: 'Una mica ràpida', 1: 'Ràpida' }[v]))}
+<label class="camp">Mida del text i dels botons</label>
+<div class="fila">${['S', 'M', 'L'].map((m) => `<button class="btn${o.size === m ? ' prim' : ''}" data-act="mida" data-m="${m}">${m}</button>`).join('')}</div>
+<label class="camp" for="oFrase">Paraules màximes per frase dictada</label>${selOpt('oFrase', range(4, 10), o.phraseMaxWords)}
+<label class="camp" for="oDomina">Encerts seguits per saber-se una paraula</label>${selOpt('oDomina', range(2, 5), o.masterStreak)}
+<label class="camp" for="oSessio">Paraules per sessió d'exercicis</label>${selOpt('oSessio', range(5, 20, 5), o.sessionSize)}
+
+<h2 style="margin-top:1.6rem">Còpia de seguretat</h2>
+<p class="ajuda">Tot es guarda només en aquest iPad. Fes una còpia de tant en tant i desa-la a Fitxers o a iCloud.${o.lastExport ? ` Última còpia: ${esc(new Date(o.lastExport).toLocaleDateString('ca'))}.` : ''}</p>
+<div class="fila"><button class="btn prim" data-act="exporta">Exporta una còpia</button></div>
+<label class="camp">Recuperar una còpia</label>
+<div class="fila"><button class="btn${ui.impMode === 'merge' ? ' prim' : ''}" data-act="impMode" data-m="merge">Afegeix-la al que tinc</button>
+<button class="btn${ui.impMode === 'replace' ? ' prim' : ''}" data-act="impMode" data-m="replace">Substitueix-ho tot</button></div>
+<input type="file" id="oImport" accept=".json,application/json" style="margin-top:.6rem">
+${imp && imp.error ? `<p class="error">${esc(imp.error)}</p>` : ''}
+${imp && imp.pending ? `<div class="avis">Això esborrarà tots els dictats i paraules d'aquest iPad i posarà els de la còpia. <div class="fila final"><button class="btn" data-act="impCancel">Cancel·la</button><button class="btn perill" data-act="impConfirma">Sí, substitueix-ho tot</button></div></div>` : ''}
+${imp && imp.done ? `<p class="be">${esc(imp.done)}</p>` : ''}
+
+<h2 style="margin-top:1.6rem">Ajuda</h2>
+<p><a href="HLP%20guaitaDictat-ajuda.html" target="_blank" rel="noopener">Obre l'ajuda de guaitaDictat</a></p>
+<p class="ajuda">guaitaDictat v${GD.VERSION} · Guaita Apps · © 2026 SBS BiM Consulting, Jordi Subirós · Llicència AGPL-3.0</p>`;
+};
+
+const setOpt = (k, v) => { const s = GD.clone(GD.state); s.options[k] = v; return GD.commit(s); };
+Object.assign(ui.binds, {
+  oVeu: (el) => setOpt('voiceURI', el.value),
+  oVel: (el) => setOpt('rate', +el.value),
+  oFrase: (el) => setOpt('phraseMaxWords', +el.value),
+  oDomina: (el) => setOpt('masterStreak', +el.value),
+  oSessio: (el) => setOpt('sessionSize', +el.value),
+  oImport: async (el, ev) => {
+    if (ev.type !== 'change' || !el.files || !el.files[0]) return;
+    const f = el.files[0];
+    const text = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => res(''); r.readAsText(f); });
+    try {
+      await GD.parseBackup(text);
+    } catch (e) {
+      ui.imp = { error: "Aquest fitxer no és una còpia de guaitaDictat. No s'ha canviat res." };
+      return ui.render();
+    }
+    if (ui.impMode === 'replace') { ui.imp = { pending: text }; return ui.render(); }
+    ui.imp = { done: "S'ha afegit la còpia als teus dictats." };
+    await GD.commit(await GD.importInto(GD.state, text, 'merge'));
+  },
+});
+Object.assign(ui.acts, {
+  mida: (b) => setOpt('size', b.dataset.m),
+  provaVeu: () => sayWord('Hola! Sóc la veu que et farà els dictats.'),
+  impMode: (b) => { ui.impMode = b.dataset.m; ui.imp = null; ui.render(); },
+  impCancel: () => { ui.imp = null; ui.render(); },
+  impConfirma: async () => {
+    const text = ui.imp.pending;
+    ui.imp = { done: "S'ha recuperat la còpia." };
+    await GD.commit(await GD.importInto(GD.state, text, 'replace'));
+  },
+  exporta: async () => {
+    const name = `guaitaDictat-${today()}.guaitadictat.json`;
+    const s = GD.clone(GD.state);
+    s.options.lastExport = new Date().toISOString();
+    const txt = await GD.serialize(s);
+    try {
+      const file = new File([txt], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: name });
+      else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+    } catch (e) {
+      ui.imp = e && e.name === 'AbortError' ? null : { error: "No s'ha pogut exportar la còpia." };
+      return ui.render();
+    }
+    await GD.commit(s);
+  },
+});
+
+// ── ui: dictat d'exemple (text d'escriptura pròpia, lliure de drets)
+GD.EXAMPLE = {
+  title: 'Exemple: la tardor al bosc',
+  text: "Avui hem anat d'excursió al bosc amb tota la classe. Les fulles dels arbres ja són grogues i vermelles, i quan bufa el vent cauen com una pluja de colors. Hem vist un esquirol que s'amagava darrere d'una alzina i hem collit castanyes, bolets i pinyes. A la tornada, cansats però contents, hem cantat una cançó. Quin dia més bonic!",
+  teacherWords: ['esquirol', 'alzina', 'castanyes', 'cançó', 'bufa', 'collit'],
+};
+ui.exampleBtn = () => '<p><button class="btn" data-act="exemple">Prova amb un exemple</button></p>';
+ui.acts.exemple = () => GD.commit(GD.upsertDictation(GD.state, { id: 'exemple', date: today(), ...GD.EXAMPLE }));
+
+if (!window.__GD_TEST__ && GD.boot) GD.boot();
+})();
+</script>
+</body>
+</html>
