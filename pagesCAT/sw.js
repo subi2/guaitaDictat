@@ -1,7 +1,7 @@
 /* guaitaDictat — service worker (SPDX-License-Identifier: AGPL-3.0-only)
    Copyright (c) 2026 SBS BiM Consulting, Jordi Subirós
    Desa l'app a la memòria cau perquè funcioni sense connexió. */
-const VERSION = 'guaitaDictat-0.2.0';
+const VERSION = 'guaitaDictat-0.3.0';
 const FILES = ['./', './guaitaDictat.html', './manifest.webmanifest', './HLP%20guaitaDictat-ajuda.html',
   '../icones/icona-180.png', '../icones/icona-192.png', '../icones/icona-512.png', '../icones/icona-512-maskable.png', '../icones/favicon.svg'];
 

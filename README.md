@@ -6,8 +6,9 @@ Forma part de la suite **Guaita Apps**. És un únic fitxer HTML, sense dependè
 
 ### Què fa
 
+- **Dictats en català o en castellà:** cada dictat té el seu idioma; l'app és en català.
 - **Entrar un dictat:** fes una foto del full, copia'n el text amb el «Text en directe» de l'iPad i enganxa'l (o escriu-lo). Revisa'l al costat de la foto i marca les paraules destacades per la mestra.
-- **Dictat com a classe:** sencer, frase a frase dues vegades i sencer un altre cop, amb la veu catalana de l'iPad. Pausa, repeteix, frase anterior i més lent.
+- **Controls de l'àudio:** mode *pas a pas* (diu una frase i espera el botó «Següent frase») o *automàtic* (cada frase dues vegades, amb el temps entre frases ajustable), velocitat de la veu, repetir i frase anterior. Opcionalment, diu els signes de puntuació. Veu catalana o castellana de l'iPad segons el dictat.
 - **Teclat o paper:** amb el teclat (correctors de l'iPad desactivats) l'app corregeix sola; en paper, tu marques les paraules errades.
 - **Correcció de mestra:** les errades surten encerclades en vermell, amb el que havies escrit.
 - **Paraules per reforçar:** les marcades per la mestra i les errades de tots els dictats. Amb 3 encerts seguits passen a «Ja les saps».
@@ -23,7 +24,7 @@ Obre `index.html` (landing) o directament `pagesCAT/guaitaDictat.html`.
 2. Toca **Comparteix** → **Afegeix a la pantalla d'inici**.
 3. Obre guaitaDictat des de la icona.
 
-Si no se sent la veu: Ajustos → Accessibilitat → Contingut parlat → Veus → Català.
+Si no se sent la veu: Ajustos → Accessibilitat → Contingut parlat → Veus → Català (o Espanyol).
 
 ### Llicència
 
